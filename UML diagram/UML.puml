@@ -1,0 +1,145 @@
+@startuml MarketSystem
+
+' =========================
+' Styling (Professional Look)
+' =========================
+skinparam backgroundColor #FFFFFF
+skinparam shadowing true
+skinparam roundcorner 14
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam stereotypeCBackgroundColor #EEF6FF
+
+skinparam class {
+  BackgroundColor #F9FAFB
+  BorderColor #111827
+  ArrowColor #111827
+  FontColor #111827
+}
+
+skinparam package {
+  BackgroundColor #FFFFFF
+  BorderColor #9CA3AF
+  FontColor #111827
+}
+
+title Market System - UML Class Diagram
+caption Generated from provided Java code
+
+' =========================
+' Packages
+' =========================
+
+package "system.market.types" as types {
+  class Product {
+    - name : String
+    - price : double
+    - quantity : int
+
+    + Product(name : String, price : double, quantity : int)
+    + getName() : String
+    + getPrice() : double
+    + getQuantity() : int
+    + reduceQuantity(Num : int) : void
+  }
+
+  interface ShippableService {
+    + getName() : String
+    + getWeight() : double
+  }
+
+  interface ExpirableService {
+    + isExpired() : Boolean
+  }
+}
+
+package "system.market.goods" as goods {
+  class ElectronicsProduct {
+    - weight : double
+
+    + ElectronicsProduct(name : String, price : double, quantity : int, weight : double)
+    + getWeight() : double
+  }
+
+  class PerishableProduct {
+    - expiredDate : boolean
+    - weight : double
+
+    + PerishableProduct(name : String, price : double, quantity : int, expiredDate : boolean, weight : double)
+    + isExpired() : Boolean
+    + getWeight() : double
+  }
+}
+
+package "system.user" as user {
+  class Customer {
+    - balance : double
+
+    + Customer(balance : double)
+    + getBalance() : double
+    + pay(amount : double) : void
+  }
+
+  class Cart {
+    - product : Product
+    - quantity : int
+    - items : ArrayList<Cart>
+
+    + Cart(product : Product, quantity : int)
+    + add(product : Product, quantity : int) : void
+    + getProduct() : Product
+    + getQuantity() : int
+    + getItems() : ArrayList<Cart>
+    + isEmpty() : boolean
+  }
+
+  class CheckoutService <<utility>> {
+    + {static} checkout(customer : Customer, cart : Cart) : void
+    - {static} formatWeight(weightInKg : double) : String
+  }
+}
+
+package "(default)" as root {
+  class Main {
+    + main() : void
+  }
+}
+
+' =========================
+' Inheritance / Realization
+' =========================
+goods.ElectronicsProduct --|> types.Product
+goods.ElectronicsProduct ..|> types.ShippableService
+
+goods.PerishableProduct --|> types.Product
+goods.PerishableProduct ..|> types.ShippableService
+goods.PerishableProduct ..|> types.ExpirableService
+
+' =========================
+' Associations / Composition
+' =========================
+
+' Cart contains line-items implemented as Cart objects (recursive composition)
+user.Cart "1" *-- "0..*" user.Cart : items
+
+' Each Cart item references exactly one Product
+user.Cart "1" --> "1" types.Product : product
+
+' =========================
+' Dependencies (uses)
+' =========================
+user.CheckoutService ..> user.Customer : uses
+user.CheckoutService ..> user.Cart : iterates
+user.CheckoutService ..> types.Product : reads/updates
+user.CheckoutService ..> types.ShippableService : instanceof/cast
+user.CheckoutService ..> types.ExpirableService : instanceof/cast
+
+root.Main ..> goods.PerishableProduct : creates
+root.Main ..> goods.ElectronicsProduct : creates
+root.Main ..> types.Product : references
+root.Main ..> user.Customer : creates
+root.Main ..> user.Cart : creates/uses
+root.Main ..> user.CheckoutService : calls
+
+@enduml
+``
